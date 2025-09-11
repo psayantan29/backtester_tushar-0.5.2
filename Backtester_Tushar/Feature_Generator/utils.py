@@ -1987,3 +1987,8 @@ def _compute_daily_sector_median_returns(mapping_df, returns_df,
         sector_median.to_csv(output_file, index=False)
 
     return sector_median
+
+
+
+
+
