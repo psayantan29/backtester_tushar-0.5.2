@@ -9,12 +9,15 @@ def select_optimal_portfolio(signals_df, n_long_positions, k_short_positions, m_
     if signals_df.empty:
         return {}, {}, {}, {}
 
+
+    is_option = signals_df['ticker'].str.contains(r'(?:_CE_|_PE_|_CALL_|_PUT_)', case=False, regex=True)
+    is_future = ~is_option
     # --- Pre-filter the data into four independent groups ---
-    long_futures_signals = signals_df[(signals_df['asset_type'] == 'FUT') & (signals_df['signal_descriptor'] > 0)].copy()
-    short_futures_signals = signals_df[(signals_df['asset_type'] == 'FUT') & (signals_df['signal_descriptor'] < 0)].copy()
+    long_futures_signals = signals_df[is_future & (signals_df['signal_descriptor'] > 0)].copy()
+    short_futures_signals = signals_df[is_future & (signals_df['signal_descriptor'] < 0)].copy()
     
-    long_options_signals = signals_df[(signals_df['asset_type'] == 'OPT') & (signals_df['signal_descriptor'] > 0)].copy()
-    short_options_signals = signals_df[(signals_df['asset_type'] == 'OPT') & (signals_df['signal_descriptor'] < 0)].copy()
+    long_options_signals = signals_df[is_option & (signals_df['signal_descriptor'] > 0)].copy()
+    short_options_signals = signals_df[is_option & (signals_df['signal_descriptor'] < 0)].copy()
 
     # --- Run the selection process on each independent group ---
     long_portfolio = _select_long_portfolio(long_futures_signals, n_long_positions)
